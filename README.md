@@ -43,12 +43,12 @@
 </td>
 
 <td width="300px" align="center">
-  <a href="https://youtu.be/6pykaKG5IIo" target="_blank">
-    <img src="https://img.youtube.com/vi/6pykaKG5IIo/0.jpg" width="280px" alt="Grabity"/>
+  <a href="https://youtu.be/J7kCl2J4R1o" target="_blank">
+    <img src="https://img.youtube.com/vi/J7kCl2J4R1o/0.jpg" width="280px" alt="Ermine Engine"/>
   </a>
   <br/>
-  <b>🎮 <a href = "https://github.com/RidhwanAfandi/Grabity">Grabity</b><br/>
-  <sub> 2D Shooter | C++ Custom ECS Engine + OpenGL </sub>
+  <b>🎮 <a href = "https://github.com/RidhwanAfandi/ERMINE-ENGINE">Ermine Engine</b><br/>
+  <sub> C++ Custom ECS Engine + OpenGL Indirect Rendering</sub>
 </td>
 </tr>
 </table>
