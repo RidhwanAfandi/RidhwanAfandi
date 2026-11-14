@@ -1,0 +1,279 @@
+<title>Optics Supply Chain KPIs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky header, supply-chain flow strip, department scorecards (filter), KPI tile grid per department, table view toggle */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eaeef4; --line:#d9dfe8;
+  --ink:#16202e; --ink-2:#4b586b; --ink-3:#7a8799;
+  --accent:#2457d6; --accent-soft:#e3ebfc;
+  --good:#17803d; --good-bg:#e2f4e8;
+  --warn:#9a6200; --warn-bg:#fbefd2;
+  --bad:#c0302b; --bad-bg:#fbe3e1;
+  --font-d:"Space Grotesk",system-ui,sans-serif; --font-b:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141d; --surface:#161e2a; --surface-2:#1e2837; --line:#2a3647;
+  --ink:#e8edf4; --ink-2:#a5b1c2; --ink-3:#7d8a9d;
+  --accent:#6f9bff; --accent-soft:#1d2b4a;
+  --good:#4cc47a; --good-bg:#14301f; --warn:#e6b04a; --warn-bg:#3a2d0f; --bad:#f06f69; --bad-bg:#3d1816; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141d; --surface:#161e2a; --surface-2:#1e2837; --line:#2a3647;
+  --ink:#e8edf4; --ink-2:#a5b1c2; --ink-3:#7d8a9d;
+  --accent:#6f9bff; --accent-soft:#1d2b4a;
+  --good:#4cc47a; --good-bg:#14301f; --warn:#e6b04a; --warn-bg:#3a2d0f; --bad:#f06f69; --bad-bg:#3d1816; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:14px;line-height:1.45;
+  padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:16px 0 12px;border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-family:var(--font-d);font-size:22px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--ink-3);font-size:12px;margin-top:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover{border-color:var(--ink-3)}
+button:focus-visible,select:focus-visible,.dept:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px;margin:0}.seg button:last-child{border-radius:0 6px 6px 0}
+h2{font-family:var(--font-d);font-size:15px;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+
+/* headline row */
+.headline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.stat .l{font-size:12px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-family:var(--font-d);font-size:32px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
+.stat .n{font-size:12px;color:var(--ink-3)}
+
+/* flow strip */
+.flow{display:flex;gap:0;overflow-x:auto;padding-bottom:4px}
+.step{flex:1 0 118px;background:var(--surface);border:1px solid var(--line);padding:10px 12px;position:relative;min-width:0}
+.step:first-child{border-radius:10px 0 0 10px}.step:last-child{border-radius:0 10px 10px 0}.step+.step{margin-left:-1px}
+.step .t{font-family:var(--font-d);font-weight:600}.step .d{font-size:12px;color:var(--ink-3)}
+.step i{display:block;height:4px;border-radius:2px;margin-top:8px;background:var(--surface-2);overflow:hidden;font-style:normal}
+.step i b{display:block;height:100%}
+.enable{margin-top:8px;background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--ink-2)}
+
+/* dept scorecards */
+.depts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dept{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dept:hover{border-color:var(--ink-3)}
+.dept[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.dept .nm{font-family:var(--font-d);font-weight:600}
+.dept .pc{font-size:24px;font-family:var(--font-d);font-weight:600;font-variant-numeric:tabular-nums}
+.dept .pc small{font-size:12px;color:var(--ink-3);font-weight:400;font-family:var(--font-b)}
+.bar{display:flex;gap:2px;height:6px}.bar span{border-radius:2px;min-width:2px}
+.s-good{--c:var(--good);--cb:var(--good-bg)}.s-warn{--c:var(--warn);--cb:var(--warn-bg)}.s-bad{--c:var(--bad);--cb:var(--bad-bg)}
+.bar .s-good{background:var(--good)}.bar .s-warn{background:var(--warn)}.bar .s-bad{background:var(--bad)}
+
+/* kpi tiles */
+.sec{margin-top:26px}
+.sec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.sec-h h3{font-family:var(--font-d);font-size:18px;margin:0}
+.sec-h span{color:var(--ink-3);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tile .nm{color:var(--ink-2);font-size:13px;min-width:0}
+.pill{flex:none;display:inline-flex;gap:4px;align-items:center;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--cb);color:var(--c)}
+.val{font-family:var(--font-d);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.val small{font-size:13px;color:var(--ink-3);font-weight:400;margin-left:2px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.delta.s-good,.delta.s-bad{color:var(--c)}
+svg.spark{width:100%;height:40px;display:block;overflow:visible}
+.tile:hover svg .pt{opacity:1}
+/* table view */
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);background:var(--surface-2)}
+td.num,th.num{text-align:right}
+tr:last-child td{border-bottom:0}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;display:none;font-variant-numeric:tabular-nums}
+footer{margin-top:32px;color:var(--ink-3);font-size:12px;max-width:80ch}
+@media(max-width:820px){.headline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.grid{grid-template-columns:1fr}.stat .v{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>Optics Supply Chain KPIs</h1>
+    <div class="sub">Sourcing to Finance &middot; Lens, filter and coating manufacturing &middot; <span id="asof"></span> &middot; Sample data</div>
+  </div>
+  <div class="controls">
+    <label class="sub" for="site">Site</label>
+    <select id="site"><option>All sites</option><option>Plant A &ndash; Lens</option><option>Plant B &ndash; Coating</option><option>Plant C &ndash; Assembly</option></select>
+    <label class="sub" for="period">Period</label>
+    <select id="period"><option>Last 8 weeks</option><option>Month to date</option><option>Quarter to date</option><option>Year to date</option></select>
+    <div class="seg" role="group" aria-label="View">
+      <button id="vTiles" aria-pressed="true">Tiles</button><button id="vTable" aria-pressed="false">Table</button>
+    </div>
+    <button id="attn" aria-pressed="false">Needs attention only</button>
+  </div>
+</header>
+
+<section class="headline" id="headline" aria-label="Company summary"></section>
+
+<h2>Supply chain flow</h2>
+<div class="flow" id="flow"></div>
+<div class="enable"><b>Enabling functions:</b> IT keeps ERP, MES and inspection systems running across every step. Finance converts operational results into cost, cash and margin.</div>
+
+<h2>Departments</h2>
+<div class="depts" id="depts"></div>
+
+<div id="content"></div>
+
+<footer>Template notes: edit the <code>DATA</code> object in the script to load your own departments, KPIs, targets and 8-period trends. Status is calculated from value against target: on target at 100% or better, watch at 95% to 100%, off target below 95%. Set <code>better</code> to <code>"lower"</code> for measures where less is better (defects, lead time, downtime).</footer>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* ---------- DATA: replace with your own (or fetch from ERP / BI) ---------- */
+const ASOF = "Week 46, 14 Nov 2026";
+const DATA = [
+ {id:"src", name:"Sourcing", flow:"Optical glass, crystals, chemicals", owner:"Head of Procurement", kpis:[
+  {name:"Supplier on-time delivery", unit:"%", value:93.8, target:95, better:"higher", dec:1, drift:+1},
+  {name:"Incoming glass lot rejection", unit:"%", value:1.4, target:1.0, better:"lower", dec:1, drift:+1},
+  {name:"Raw material lead time", unit:"days", value:41, target:38, better:"lower", dec:0, drift:+1},
+  {name:"Spend with qualified suppliers", unit:"%", value:96.5, target:95, better:"higher", dec:1, drift:+1}]},
+ {id:"plan", name:"Planning", flow:"Demand, MRP, capacity", owner:"Supply Planning Manager", kpis:[
+  {name:"Forecast accuracy (MAPE)", unit:"%", value:82.4, target:85, better:"higher", dec:1, drift:+1},
+  {name:"Schedule adherence", unit:"%", value:88.9, target:90, better:"higher", dec:1, drift:+1},
+  {name:"Capacity utilization", unit:"%", value:84.0, target:85, better:"higher", dec:0, drift:0},
+  {name:"Planned vs actual lead time", unit:"days", value:23, target:21, better:"lower", dec:0, drift:+1}]},
+ {id:"wh", name:"Warehouse", flow:"Blanks, coatings stock, finished goods", owner:"Logistics Manager", kpis:[
+  {name:"Inventory accuracy", unit:"%", value:98.7, target:99, better:"higher", dec:1, drift:+1},
+  {name:"Inventory turns", unit:"x", value:6.1, target:6.0, better:"higher", dec:1, drift:+1},
+  {name:"Order pick accuracy", unit:"%", value:99.6, target:99.5, better:"higher", dec:1, drift:0},
+  {name:"Dock-to-stock time", unit:"hrs", value:9.5, target:8, better:"lower", dec:1, drift:-1}]},
+ {id:"prod", name:"Production", flow:"Grinding, polishing, coating, assembly", owner:"Operations Director", kpis:[
+  {name:"Overall equipment effectiveness", unit:"%", value:71.2, target:75, better:"higher", dec:1, drift:+1},
+  {name:"Polishing cycle time", unit:"min", value:46, target:48, better:"lower", dec:0, drift:0},
+  {name:"Coating chamber uptime", unit:"%", value:94.3, target:93, better:"higher", dec:1, drift:+1},
+  {name:"Work-in-process days", unit:"days", value:7.8, target:7.0, better:"lower", dec:1, drift:-1}]},
+ {id:"qa", name:"Quality", flow:"Inspection, metrology, compliance", owner:"Quality Manager", kpis:[
+  {name:"First-pass yield", unit:"%", value:91.7, target:93, better:"higher", dec:1, drift:+1},
+  {name:"Surface defects (scratch-dig)", unit:"ppm", value:820, target:700, better:"lower", dec:0, drift:-1},
+  {name:"Wavefront error within spec (λ/10)", unit:"%", value:97.9, target:98, better:"higher", dec:1, drift:+1},
+  {name:"Customer returns", unit:"ppm", value:310, target:400, better:"lower", dec:0, drift:+1}]},
+ {id:"fo", name:"Front Office", flow:"Sales, order desk, customer service", owner:"Commercial Director", kpis:[
+  {name:"On-time-in-full delivery", unit:"%", value:92.1, target:95, better:"higher", dec:1, drift:+1},
+  {name:"Quote turnaround", unit:"hrs", value:18, target:24, better:"lower", dec:0, drift:+1},
+  {name:"Order backlog", unit:"days", value:14.2, target:12, better:"lower", dec:1, drift:-1},
+  {name:"Customer satisfaction (CSAT)", unit:"/5", value:4.5, target:4.4, better:"higher", dec:1, drift:+1}]},
+ {id:"it", name:"IT", flow:"ERP, MES, metrology data", owner:"IT Director", kpis:[
+  {name:"ERP / MES availability", unit:"%", value:99.93, target:99.9, better:"higher", dec:2, drift:0},
+  {name:"Open critical tickets", unit:"#", value:6, target:5, better:"lower", dec:0, drift:-1},
+  {name:"Mean time to resolve", unit:"hrs", value:5.2, target:4.0, better:"lower", dec:1, drift:+1},
+  {name:"Inspection data capture rate", unit:"%", value:97.2, target:98, better:"higher", dec:1, drift:+1}]},
+ {id:"fin", name:"Finance", flow:"Cost, cash, margin", owner:"Finance Director", kpis:[
+  {name:"Gross margin", unit:"%", value:38.4, target:37, better:"higher", dec:1, drift:+1},
+  {name:"Cost of poor quality", unit:"% rev", value:3.4, target:3.0, better:"lower", dec:1, drift:+1},
+  {name:"Cash conversion cycle", unit:"days", value:74, target:70, better:"lower", dec:0, drift:+1},
+  {name:"Budget variance", unit:"%", value:2.1, target:3.0, better:"lower", dec:1, drift:0}]}
+];
+
+/* ---------- logic ---------- */
+const N = 8;
+function seeded(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return()=>{h=(h*1664525+1013904223)|0;return((h>>>0)/4294967296)}}
+function makeTrend(k){ // sample trend; replace by supplying k.trend = [8 numbers]
+  if(k.trend) return k.trend;
+  const r=seeded(k.name), span=Math.abs(k.value)*0.05+0.01, out=[];
+  for(let i=0;i<N;i++){const back=(N-1-i)/(N-1);out.push(k.value - (k.drift||0)*back*span*-1*-1 + (r()-.5)*span*0.8)}
+  out[N-1]=k.value; return out;
+}
+function status(k){
+  const ratio = k.better==="higher" ? k.value/k.target : k.target/k.value;
+  return ratio>=1 ? "good" : ratio>=0.95 ? "warn" : "bad";
+}
+const LABEL={good:"On target",warn:"Watch",bad:"Off target"};
+const ICON={good:"●",warn:"▲",bad:"■"};
+const fmt=(v,k)=>v.toLocaleString(undefined,{minimumFractionDigits:k.dec,maximumFractionDigits:k.dec});
+DATA.forEach(d=>d.kpis.forEach(k=>{k.trend=makeTrend(k);k.s=status(k)}));
+DATA.forEach(d=>{d.c={good:0,warn:0,bad:0};d.kpis.forEach(k=>d.c[k.s]++);d.score=Math.round(100*d.c.good/d.kpis.length)});
+
+function delta(k){
+  const prev=k.trend[N-2], d=k.value-prev, pct=prev? d/prev*100:0;
+  const improved = k.better==="higher"? d>=0 : d<=0;
+  return {text:(d>=0?"+":"−")+Math.abs(pct).toFixed(1)+"% vs prior", cls: Math.abs(pct)<0.05?"":(improved?"s-good":"s-bad")};
+}
+function spark(k){
+  const w=200,h=40,p=3, t=k.trend, all=t.concat([k.target]);
+  const mn=Math.min(...all), mx=Math.max(...all), rng=(mx-mn)||1;
+  const x=i=>p+i*(w-2*p)/(N-1), y=v=>h-p-(v-mn)/rng*(h-2*p);
+  const pts=t.map((v,i)=>[x(i),y(v)]);
+  const line=pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join("");
+  const area=line+`L${x(N-1)} ${h}L${x(0)} ${h}Z`;
+  const ty=y(k.target).toFixed(1);
+  const dots=pts.map((q,i)=>`<circle class="pt" data-tip="Wk ${46-(N-1-i)}: ${fmt(t[i],k)} ${k.unit}" cx="${q[0]}" cy="${q[1]}" r="9" fill="transparent"/>`).join("");
+  const last=pts[N-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Trend, last ${N} weeks">
+   <path d="${area}" fill="var(--accent)" opacity=".10"/>
+   <line x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="var(--ink-3)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+   <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+   ${dots}</svg>`;
+}
+let state={dept:"all",view:"tiles",attn:false};
+
+function renderHeadline(){
+  const all=DATA.flatMap(d=>d.kpis), g=all.filter(k=>k.s==="good").length, w=all.filter(k=>k.s==="warn").length, b=all.filter(k=>k.s==="bad").length;
+  const best=[...DATA].sort((a,c)=>c.score-a.score)[0], worst=[...DATA].sort((a,c)=>a.score-c.score)[0];
+  const cards=[
+   ["KPIs on target",Math.round(100*g/all.length)+"%",`${g} of ${all.length} measures`],
+   ["Watch / off target",`${w} / ${b}`,"Within 5% / beyond 5% of target"],
+   ["Strongest department",best.name,best.score+"% on target"],
+   ["Needs most attention",worst.name,worst.score+"% on target"]];
+  document.getElementById("headline").innerHTML=cards.map(c=>`<div class="stat"><div class="l">${c[0]}</div><div class="v">${c[1]}</div><div class="n">${c[2]}</div></div>`).join("");
+}
+function renderFlow(){
+  const order=["src","plan","wh","prod","qa","wh2","fo","fin"];
+  document.getElementById("flow").innerHTML=order.map(id=>{
+    const d=DATA.find(x=>x.id===id.replace("2",""));
+    const lab=id==="wh2"?"Warehouse (outbound)":d.name, sc=d.score>=75?"var(--good)":d.score>=50?"var(--warn)":"var(--bad)";
+    return `<div class="step"><div class="t">${lab}</div><div class="d">${d.flow}</div><i><b style="width:${d.score}%;background:${sc}"></b></i></div>`}).join("");
+}
+function renderDepts(){
+  document.getElementById("depts").innerHTML=
+   `<button class="dept" data-d="all" aria-pressed="${state.dept==="all"}"><span class="nm">All departments</span><span class="pc">${DATA.length}<small> teams</small></span><span class="sub">View everything</span></button>`+
+   DATA.map(d=>`<button class="dept" data-d="${d.id}" aria-pressed="${state.dept===d.id}">
+    <span class="nm">${d.name}</span><span class="pc">${d.score}%<small> on target</small></span>
+    <span class="bar" aria-hidden="true">${["good","warn","bad"].map(s=>d.c[s]?`<span class="s-${s}" style="flex:${d.c[s]}"></span>`:"").join("")}</span>
+    <span class="sub">${d.c.good} on target &middot; ${d.c.warn} watch &middot; ${d.c.bad} off</span></button>`).join("");
+}
+function tile(k){
+  const dl=delta(k);
+  return `<article class="tile"><div class="top"><div class="nm">${k.name}</div><span class="pill s-${k.s}">${ICON[k.s]} ${LABEL[k.s]}</span></div>
+   <div class="val">${fmt(k.value,k)}<small>${k.unit}</small></div>
+   ${spark(k)}
+   <div class="meta"><span>Target ${k.better==="higher"?"≥":"≤"} ${fmt(k.target,k)} ${k.unit}</span><span class="delta ${dl.cls}">${dl.text}</span></div></article>`;
+}
+function render(){
+  const list=DATA.filter(d=>state.dept==="all"||d.id===state.dept);
+  let html="";
+  if(state.view==="tiles"){
+    html=list.map(d=>{const ks=d.kpis.filter(k=>!state.attn||k.s!=="good"); if(!ks.length) return "";
+      return `<section class="sec"><div class="sec-h"><h3>${d.name}</h3><span>Owner: ${d.owner} &middot; ${d.score}% on target</span></div><div class="grid">${ks.map(tile).join("")}</div></section>`}).join("");
+  } else {
+    const rows=list.flatMap(d=>d.kpis.filter(k=>!state.attn||k.s!=="good").map(k=>({d,k})));
+    html=`<section class="sec"><div class="tablewrap"><table><thead><tr><th>Department</th><th>KPI</th><th class="num">Actual</th><th class="num">Target</th><th class="num">Attainment</th><th class="num">Change</th><th>Status</th></tr></thead><tbody>`+
+     rows.map(({d,k})=>{const at=(k.better==="higher"?k.value/k.target:k.target/k.value)*100, dl=delta(k);
+      return `<tr><td>${d.name}</td><td>${k.name}</td><td class="num">${fmt(k.value,k)} ${k.unit}</td><td class="num">${fmt(k.target,k)} ${k.unit}</td><td class="num">${at.toFixed(0)}%</td><td class="num">${dl.text}</td><td><span class="pill s-${k.s}">${ICON[k.s]} ${LABEL[k.s]}</span></td></tr>`}).join("")+`</tbody></table></div></section>`;
+  }
+  document.getElementById("content").innerHTML=html||`<p class="sub" style="margin-top:24px">Everything here is on target.</p>`;
+}
+/* events */
+document.getElementById("asof").textContent=ASOF;
+document.getElementById("depts").addEventListener("click",e=>{const b=e.target.closest(".dept");if(!b)return;state.dept=b.dataset.d;renderDepts();render()});
+document.getElementById("vTiles").onclick=()=>setView("tiles");
+document.getElementById("vTable").onclick=()=>setView("table");
+function setView(v){state.view=v;vTiles.setAttribute("aria-pressed",v==="tiles");vTable.setAttribute("aria-pressed",v==="table");render()}
+document.getElementById("attn").onclick=function(){state.attn=!state.attn;this.setAttribute("aria-pressed",state.attn);render()};
+const tip=document.getElementById("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");
+  if(!t){tip.style.display="none";return}
+  tip.textContent=t.dataset.tip;tip.style.display="block";tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY+14)+"px"});
+renderHeadline();renderFlow();renderDepts();render();
+</script>
